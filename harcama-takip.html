@@ -9,129 +9,424 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
     * { box-sizing: border-box; }
+    :root {
+      --bg: #f3f6fb; --card: #ffffff; --line: #e3e8f0; --soft: #eef3ff;
+      --text: #172033; --muted: #647089; --accent: #315cce; --accent-dark: #2449ad;
+      --danger: #d64545; --field: #ffffff; --field-line: #cbd4e1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1422; --card: #151d30; --line: #243049; --soft: #1b2745;
+        --text: #e6ebf5; --muted: #8b97b0; --accent: #5b82e8; --accent-dark: #7295f0;
+        --danger: #f07878; --field: #0e1422; --field-line: #2e3b58;
+      }
+    }
     body {
-      margin: 0;
-      padding: 32px 16px;
-      font-family: system-ui, sans-serif;
-      color: #172033;
-      background: #f3f6fb;
+      margin: 0; padding: 24px 14px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text); background: var(--bg);
     }
     main {
-      width: min(100%, 620px);
-      margin: 0 auto;
-      padding: 28px;
-      background: white;
-      border: 1px solid #e3e8f0;
-      border-radius: 18px;
-      box-shadow: 0 12px 36px #26375612;
+      width: min(100%, 680px); margin: 0 auto; padding: 26px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 20px; box-shadow: 0 12px 36px #26375612;
     }
-    h1 { margin: 0 0 8px; font-size: 1.8rem; }
-    .intro { margin: 0 0 24px; color: #596579; }
-    form { display: grid; grid-template-columns: 1fr 150px auto; gap: 10px; }
-    label { display: block; margin-bottom: 6px; font-size: .9rem; font-weight: 650; }
-    input, button { font: inherit; }
-    input {
-      width: 100%; padding: 11px 12px;
-      border: 1px solid #cbd4e1; border-radius: 9px;
+    h1 { margin: 0 0 6px; font-size: 1.7rem; letter-spacing: -0.02em; }
+    .intro { margin: 0 0 22px; color: var(--muted); }
+
+    /* Form */
+    form { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; }
+    form .wide { grid-column: 1 / -1; display: flex; gap: 10px; }
+    label { display: block; margin-bottom: 6px; font-size: .82rem; font-weight: 650; color: var(--muted); }
+    input, select, button { font: inherit; }
+    input, select {
+      width: 100%; padding: 11px 12px; color: var(--text);
+      background: var(--field); border: 1px solid var(--field-line); border-radius: 10px;
     }
+    input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     button {
-      align-self: end; padding: 11px 16px; border: 0; border-radius: 9px;
-      background: #315cce; color: white; font-weight: 650; cursor: pointer;
+      padding: 11px 16px; border: 0; border-radius: 10px; cursor: pointer;
+      background: var(--accent); color: #fff; font-weight: 650;
     }
-    button:hover { background: #2449ad; }
-    .total {
-      display: flex; justify-content: space-between; align-items: center;
-      margin: 24px 0 12px; padding: 16px; border-radius: 12px;
-      background: #eef3ff;
+    button:hover { background: var(--accent-dark); }
+    button.ghost {
+      background: transparent; color: var(--text); border: 1px solid var(--field-line);
     }
-    .total strong { color: #2149ac; font-size: 1.35rem; }
+    button.ghost:hover { background: var(--soft); }
+    #submit-btn { flex: 1; }
+    #cancel-btn { display: none; }
+    form.editing #cancel-btn { display: block; }
+    form.editing { outline: 2px solid #f5a623; outline-offset: 8px; border-radius: 10px; }
+
+    /* Tarih gezgini */
+    .datebar { display: flex; gap: 8px; align-items: center; margin: 26px 0 14px; }
+    .datebar input { flex: 1; text-align: center; font-weight: 650; }
+    .datebar button { padding: 11px 14px; }
+
+    /* Özet kartları */
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .stat { padding: 15px 16px; border-radius: 14px; background: var(--soft); }
+    .stat span { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+    .stat strong { font-size: 1.3rem; color: var(--accent); letter-spacing: -0.02em; }
+
+    /* Sekmeler */
+    .tabs { display: flex; gap: 4px; padding: 4px; background: var(--soft); border-radius: 12px; margin-bottom: 16px; }
+    .tabs button {
+      flex: 1; padding: 9px 8px; background: transparent; color: var(--muted); font-size: .88rem;
+    }
+    .tabs button:hover { background: transparent; color: var(--text); }
+    .tabs button.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px #0002; }
+
+    /* Kategori dağılımı */
+    .breakdown { margin-bottom: 18px; display: grid; gap: 8px; }
+    .bar-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; font-size: .85rem; }
+    .bar-track { height: 8px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+    .bar-row b { white-space: nowrap; }
+
+    /* Liste */
+    .group-head {
+      display: flex; justify-content: space-between; margin: 18px 4px 4px;
+      font-size: .8rem; font-weight: 650; color: var(--muted); text-transform: capitalize;
+    }
     ul { list-style: none; margin: 0; padding: 0; }
     li {
-      display: flex; justify-content: space-between; gap: 16px;
-      padding: 13px 4px; border-bottom: 1px solid #edf0f5;
+      display: grid; grid-template-columns: 38px 1fr auto auto; gap: 12px; align-items: center;
+      padding: 12px 4px; border-bottom: 1px solid var(--line);
     }
-    li span:last-child { font-weight: 650; white-space: nowrap; }
-    .empty { color: #697589; padding: 16px 4px; }
-    @media (max-width: 540px) {
+    .ico {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      background: var(--soft); border-radius: 11px; font-size: 1.1rem;
+    }
+    .item-name { font-weight: 600; overflow-wrap: anywhere; }
+    .item-cat { font-size: .78rem; color: var(--muted); }
+    .item-price { font-weight: 700; white-space: nowrap; }
+    .actions { display: flex; gap: 4px; }
+    .actions button {
+      padding: 6px 9px; background: transparent; color: var(--muted);
+      border: 1px solid var(--line); font-size: .8rem;
+    }
+    .actions button:hover { background: var(--soft); color: var(--text); }
+    .actions .del:hover { color: var(--danger); border-color: var(--danger); }
+    .empty { color: var(--muted); padding: 26px 4px; text-align: center; }
+    .tools { display: flex; justify-content: flex-end; margin-top: 18px; }
+    .tools button { font-size: .82rem; padding: 8px 12px; }
+
+    @media (max-width: 560px) {
+      main { padding: 20px 16px; }
       form { grid-template-columns: 1fr 1fr; }
-      form button { grid-column: 1 / -1; }
-      main { padding: 22px; }
+      form .desc { grid-column: 1 / -1; }
+      li { grid-template-columns: 38px 1fr auto; }
+      .actions { grid-column: 2 / -1; justify-content: flex-end; }
+      .bar-row { grid-template-columns: 90px 1fr auto; }
     }
   </style>
 </head>
 <body>
   <main>
     <h1>Günlük Harcama Takipçisi</h1>
-    <p class="intro">Harcamanı ekle; bugünkü toplamı burada gör.</p>
+    <p class="intro">Harcamanı ekle; günü, ayı ve kategorileri takip et.</p>
 
-    <form id="expense-form">
-      <div>
+    <form id="expense-form" autocomplete="off">
+      <div class="desc">
         <label for="description">Harcama</label>
         <input id="description" type="text" placeholder="Örn. Kahve" required>
       </div>
       <div>
         <label for="amount">Tutar (₺)</label>
-        <input id="amount" type="number" min="0.01" step="0.01" placeholder="Örn. 85" required>
+        <input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="85" required>
       </div>
-      <button type="submit">Ekle</button>
+      <div>
+        <label for="category">Kategori</label>
+        <select id="category"></select>
+      </div>
+      <div>
+        <label for="date">Tarih</label>
+        <input id="date" type="date" required>
+      </div>
+      <div class="wide">
+        <button type="submit" id="submit-btn">Ekle</button>
+        <button type="button" id="cancel-btn" class="ghost">Vazgeç</button>
+      </div>
     </form>
 
-    <section class="total" aria-live="polite">
-      <span>Toplam harcama</span>
-      <strong id="total">₺0,00</strong>
+    <div class="datebar">
+      <button type="button" id="prev-day" class="ghost" aria-label="Önceki gün">‹</button>
+      <input id="view-date" type="date" aria-label="Görüntülenen gün">
+      <button type="button" id="next-day" class="ghost" aria-label="Sonraki gün">›</button>
+      <button type="button" id="today-btn" class="ghost">Bugün</button>
+    </div>
+
+    <section class="stats" aria-live="polite">
+      <div class="stat"><span id="day-label">Seçili gün</span><strong id="day-total">₺0,00</strong></div>
+      <div class="stat"><span id="month-label">Bu ay</span><strong id="month-total">₺0,00</strong></div>
     </section>
-    <ul id="expense-list" aria-label="Eklenen harcamalar"></ul>
+
+    <div class="tabs" role="tablist">
+      <button type="button" data-view="day" class="active">Gün</button>
+      <button type="button" data-view="month">Ay</button>
+      <button type="button" data-view="all">Tümü</button>
+    </div>
+
+    <div class="breakdown" id="breakdown"></div>
+    <div id="expense-list" aria-label="Eklenen harcamalar"></div>
+
+    <div class="tools"><button type="button" id="export-btn" class="ghost">⬇ CSV indir</button></div>
   </main>
 
   <script>
-    // Harcamalar bu cihazdaki tarayıcıda saklanır ve sayfa açılınca yüklenir.
-    const expenses = JSON.parse(localStorage.getItem("harcama-takip-expenses") || "[]");
+    // Harcamalar bu cihazdaki tarayıcıya kaydedilir (eski anahtar korunur, eski veriler kaybolmaz).
+    const STORAGE_KEY = "harcama-takip-expenses";
 
-    // Sayfadaki alanları seçiyoruz ki JavaScript onları okuyup güncelleyebilsin.
-    const form = document.querySelector("#expense-form");
-    const descriptionInput = document.querySelector("#description");
-    const amountInput = document.querySelector("#amount");
-    const expenseList = document.querySelector("#expense-list");
-    const totalElement = document.querySelector("#total");
+    const CATEGORIES = [
+      ["Market", "🛒"], ["Yemek", "🍽️"], ["Ulaşım", "🚌"], ["Fatura", "💡"],
+      ["Sağlık", "💊"], ["Eğlence", "🎬"], ["Giyim", "👕"], ["Diğer", "📦"]
+    ];
+    const ICONS = Object.fromEntries(CATEGORIES);
 
-    // Bu fonksiyon listeyi ve toplam tutarı ekranda yeniden çizer.
-    function renderExpenses() {
-      expenseList.replaceChildren();
-      let total = 0;
+    // Tarihi yerel saate göre YYYY-AA-GG yapar (UTC kayması olmasın diye toISOString kullanmıyoruz).
+    const pad = (n) => String(n).padStart(2, "0");
+    const toISO = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    const todayISO = () => toISO(new Date());
+    const fromISO = (s) => new Date(s + "T00:00:00");
+    const money = (n) => n.toLocaleString("tr-TR", { style: "currency", currency: "TRY" });
 
-      for (const expense of expenses) {
-        total += expense.amount;
-        const item = document.createElement("li");
+    // Eski kayıtlarda tarih/kategori/id yok; eksikleri tamamlayıp kaydediyoruz.
+    function loadExpenses() {
+      let raw = [];
+      try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) { raw = []; }
+      const list = raw.map((e, i) => ({
+        id: e.id || Date.now() + i,
+        description: String(e.description || ""),
+        amount: Number(e.amount) || 0,
+        category: ICONS[e.category] ? e.category : "Diğer",
+        date: e.date || todayISO()
+      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      return list;
+    }
+
+    let expenses = loadExpenses();
+    let viewDate = todayISO();
+    let view = "day";
+    let editingId = null;
+
+    const $ = (s) => document.querySelector(s);
+    const form = $("#expense-form");
+    const descriptionInput = $("#description");
+    const amountInput = $("#amount");
+    const categoryInput = $("#category");
+    const dateInput = $("#date");
+    const viewDateInput = $("#view-date");
+
+    categoryInput.innerHTML = CATEGORIES
+      .map(([name, icon]) => `<option value="${name}">${icon} ${name}</option>`).join("");
+    dateInput.value = todayISO();
+    viewDateInput.value = viewDate;
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses)); }
+    const sum = (list) => list.reduce((t, e) => t + e.amount, 0);
+
+    function dayLabel(iso) {
+      return fromISO(iso).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
+    }
+
+    function render() {
+      const monthKey = viewDate.slice(0, 7);
+      const dayItems = expenses.filter((e) => e.date === viewDate);
+      const monthItems = expenses.filter((e) => e.date.slice(0, 7) === monthKey);
+
+      // Üstteki özet kartları
+      $("#day-label").textContent = viewDate === todayISO() ? "Bugün" : dayLabel(viewDate);
+      $("#day-total").textContent = money(sum(dayItems));
+      $("#month-label").textContent = fromISO(viewDate).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+      $("#month-total").textContent = money(sum(monthItems));
+
+      // Seçili sekmeye göre gösterilecek kayıtlar
+      const items = view === "day" ? dayItems : view === "month" ? monthItems : expenses;
+
+      renderBreakdown(items);
+      renderList(items);
+    }
+
+    function renderBreakdown(items) {
+      const box = $("#breakdown");
+      box.replaceChildren();
+      const total = sum(items);
+      if (!total) return;
+      const byCat = {};
+      items.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + e.amount; });
+      Object.entries(byCat).sort((a, b) => b[1] - a[1]).forEach(([cat, amt]) => {
+        const row = document.createElement("div");
+        row.className = "bar-row";
         const name = document.createElement("span");
-        const price = document.createElement("span");
-        name.textContent = expense.description;
-        price.textContent = expense.amount.toLocaleString("tr-TR", {
-          style: "currency",
-          currency: "TRY"
-        });
-        item.append(name, price);
-        expenseList.append(item);
-      }
-
-      totalElement.textContent = total.toLocaleString("tr-TR", {
-        style: "currency",
-        currency: "TRY"
+        name.textContent = (ICONS[cat] || "📦") + " " + cat;
+        const track = document.createElement("div");
+        track.className = "bar-track";
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = Math.max(4, (amt / total) * 100) + "%";
+        track.append(fill);
+        const val = document.createElement("b");
+        val.textContent = money(amt);
+        row.append(name, track, val);
+        box.append(row);
       });
     }
 
-    // Form gönderilince tarayıcının sayfayı yenilemesini engeller ve harcamayı ekler.
+    function renderList(items) {
+      const box = $("#expense-list");
+      box.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = view === "day" ? "Bu güne ait harcama yok." : "Henüz harcama yok.";
+        box.append(empty);
+        return;
+      }
+      // Tarihe göre grupla, yeni tarih üstte
+      const groups = {};
+      items.forEach((e) => { (groups[e.date] = groups[e.date] || []).push(e); });
+      Object.keys(groups).sort().reverse().forEach((date) => {
+        if (view !== "day") {
+          const head = document.createElement("div");
+          head.className = "group-head";
+          const l = document.createElement("span");
+          l.textContent = dayLabel(date) + " " + fromISO(date).getFullYear();
+          const r = document.createElement("span");
+          r.textContent = money(sum(groups[date]));
+          head.append(l, r);
+          box.append(head);
+        }
+        const ul = document.createElement("ul");
+        groups[date].slice().reverse().forEach((e) => ul.append(buildItem(e)));
+        box.append(ul);
+      });
+    }
+
+    function buildItem(e) {
+      const li = document.createElement("li");
+      const ico = document.createElement("div");
+      ico.className = "ico";
+      ico.textContent = ICONS[e.category] || "📦";
+      const mid = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "item-name";
+      name.textContent = e.description;
+      const cat = document.createElement("div");
+      cat.className = "item-cat";
+      cat.textContent = e.category;
+      mid.append(name, cat);
+      const price = document.createElement("div");
+      price.className = "item-price";
+      price.textContent = money(e.amount);
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "✎";
+      edit.title = "Düzenle";
+      edit.addEventListener("click", () => startEdit(e.id));
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "del";
+      del.textContent = "✕";
+      del.title = "Sil";
+      del.addEventListener("click", () => removeExpense(e.id));
+      actions.append(edit, del);
+      li.append(ico, mid, price, actions);
+      return li;
+    }
+
+    function startEdit(id) {
+      const e = expenses.find((x) => x.id === id);
+      if (!e) return;
+      editingId = id;
+      descriptionInput.value = e.description;
+      amountInput.value = e.amount;
+      categoryInput.value = e.category;
+      dateInput.value = e.date;
+      $("#submit-btn").textContent = "Güncelle";
+      form.classList.add("editing");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      descriptionInput.focus();
+    }
+
+    function resetForm() {
+      editingId = null;
+      form.reset();
+      dateInput.value = viewDate;
+      $("#submit-btn").textContent = "Ekle";
+      form.classList.remove("editing");
+    }
+
+    function removeExpense(id) {
+      const e = expenses.find((x) => x.id === id);
+      if (!e || !confirm("“" + e.description + "” silinsin mi?")) return;
+      expenses = expenses.filter((x) => x.id !== id);
+      if (editingId === id) resetForm();
+      save();
+      render();
+    }
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-
       const description = descriptionInput.value.trim();
       const amount = Number(amountInput.value);
-      if (description === "" || amount <= 0) return;
+      const date = dateInput.value;
+      if (description === "" || amount <= 0 || !date) return;
 
-      expenses.push({ description: description, amount: amount }); localStorage.setItem("harcama-takip-expenses", JSON.stringify(expenses));
-      form.reset();
+      if (editingId !== null) {
+        const e = expenses.find((x) => x.id === editingId);
+        Object.assign(e, { description, amount, category: categoryInput.value, date });
+      } else {
+        expenses.push({ id: Date.now(), description, amount, category: categoryInput.value, date });
+      }
+      viewDate = date;           // eklenen/güncellenen günü göster
+      viewDateInput.value = date;
+      save();
+      resetForm();
+      render();
       descriptionInput.focus();
-      renderExpenses();
     });
+
+    $("#cancel-btn").addEventListener("click", resetForm);
+
+    // Gün gezgini
+    function shiftDay(n) {
+      const d = fromISO(viewDate);
+      d.setDate(d.getDate() + n);
+      viewDate = toISO(d);
+      viewDateInput.value = viewDate;
+      render();
+    }
+    $("#prev-day").addEventListener("click", () => shiftDay(-1));
+    $("#next-day").addEventListener("click", () => shiftDay(1));
+    $("#today-btn").addEventListener("click", () => { viewDate = todayISO(); viewDateInput.value = viewDate; render(); });
+    viewDateInput.addEventListener("change", () => { if (viewDateInput.value) { viewDate = viewDateInput.value; render(); } });
+
+    // Gün / Ay / Tümü sekmeleri
+    document.querySelectorAll(".tabs button").forEach((b) => {
+      b.addEventListener("click", () => {
+        view = b.dataset.view;
+        document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
+        render();
+      });
+    });
+
+    // CSV (Excel'de açılır)
+    $("#export-btn").addEventListener("click", () => {
+      let csv = "\ufeffTarih,Harcama,Kategori,Tutar\n";
+      expenses.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach((e) => {
+        csv += e.date + ',"' + e.description.replace(/"/g, '""') + '",' + e.category + "," + e.amount + "\n";
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "harcamalar_" + todayISO() + ".csv";
+      a.click();
+    });
+
+    render();
 
     // Sayfa güvenli bir web adresinde açılmışsa çevrimdışı kullanım desteğini kaydeder.
     if ("serviceWorker" in navigator) {
