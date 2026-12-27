@@ -1,4 +1,4 @@
-const CACHE_NAME = "harcama-takip-v1";
+const CACHE_NAME = "harcama-takip-v2";
 const FILES_TO_CACHE = [
   "./harcama-takip.html",
   "./manifest.json",
