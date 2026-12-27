@@ -84,8 +84,8 @@
   </main>
 
   <script>
-    // Harcamaları bellekte tutan liste. Sayfayı yenilersen şimdilik sıfırlanır.
-    const expenses = [];
+    // Harcamalar bu cihazdaki tarayıcıda saklanır ve sayfa açılınca yüklenir.
+    const expenses = JSON.parse(localStorage.getItem("harcama-takip-expenses") || "[]");
 
     // Sayfadaki alanları seçiyoruz ki JavaScript onları okuyup güncelleyebilsin.
     const form = document.querySelector("#expense-form");
@@ -127,7 +127,7 @@
       const amount = Number(amountInput.value);
       if (description === "" || amount <= 0) return;
 
-      expenses.push({ description: description, amount: amount });
+      expenses.push({ description: description, amount: amount }); localStorage.setItem("harcama-takip-expenses", JSON.stringify(expenses));
       form.reset();
       descriptionInput.focus();
       renderExpenses();
