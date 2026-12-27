@@ -1,0 +1,19 @@
+{
+  "name": "Günlük Harcama Takipçisi",
+  "short_name": "Harcamalar",
+  "description": "Günlük harcamalarını ekle ve toplamını gör.",
+  "lang": "tr",
+  "start_url": "./harcama-takip.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#315cce",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Günlük Harcama Takipçisi</title>
+  <meta name="theme-color" content="#315cce">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: system-ui, sans-serif;
+      color: #172033;
+      background: #f3f6fb;
+    }
+    main {
+      width: min(100%, 620px);
+      margin: 0 auto;
+      padding: 28px;
+      background: white;
+      border: 1px solid #e3e8f0;
+      border-radius: 18px;
+      box-shadow: 0 12px 36px #26375612;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.8rem; }
+    .intro { margin: 0 0 24px; color: #596579; }
+    form { display: grid; grid-template-columns: 1fr 150px auto; gap: 10px; }
+    label { display: block; margin-bottom: 6px; font-size: .9rem; font-weight: 650; }
+    input, button { font: inherit; }
+    input {
+      width: 100%; padding: 11px 12px;
+      border: 1px solid #cbd4e1; border-radius: 9px;
+    }
+    button {
+      align-self: end; padding: 11px 16px; border: 0; border-radius: 9px;
+      background: #315cce; color: white; font-weight: 650; cursor: pointer;
+    }
+    button:hover { background: #2449ad; }
+    .total {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 24px 0 12px; padding: 16px; border-radius: 12px;
+      background: #eef3ff;
+    }
+    .total strong { color: #2149ac; font-size: 1.35rem; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+      display: flex; justify-content: space-between; gap: 16px;
+      padding: 13px 4px; border-bottom: 1px solid #edf0f5;
+    }
+    li span:last-child { font-weight: 650; white-space: nowrap; }
+    .empty { color: #697589; padding: 16px 4px; }
+    @media (max-width: 540px) {
+      form { grid-template-columns: 1fr 1fr; }
+      form button { grid-column: 1 / -1; }
+      main { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Günlük Harcama Takipçisi</h1>
+    <p class="intro">Harcamanı ekle; bugünkü toplamı burada gör.</p>
+
+    <form id="expense-form">
+      <div>
+        <label for="description">Harcama</label>
+        <input id="description" type="text" placeholder="Örn. Kahve" required>
+      </div>
+      <div>
+        <label for="amount">Tutar (₺)</label>
+        <input id="amount" type="number" min="0.01" step="0.01" placeholder="Örn. 85" required>
+      </div>
+      <button type="submit">Ekle</button>
+    </form>
+
+    <section class="total" aria-live="polite">
+      <span>Toplam harcama</span>
+      <strong id="total">₺0,00</strong>
+    </section>
+    <ul id="expense-list" aria-label="Eklenen harcamalar"></ul>
+  </main>
+
+  <script>
+    // Harcamaları bellekte tutan liste. Sayfayı yenilersen şimdilik sıfırlanır.
+    const expenses = [];
+
+    // Sayfadaki alanları seçiyoruz ki JavaScript onları okuyup güncelleyebilsin.
+    const form = document.querySelector("#expense-form");
+    const descriptionInput = document.querySelector("#description");
+    const amountInput = document.querySelector("#amount");
+    const expenseList = document.querySelector("#expense-list");
+    const totalElement = document.querySelector("#total");
+
+    // Bu fonksiyon listeyi ve toplam tutarı ekranda yeniden çizer.
+    function renderExpenses() {
+      expenseList.replaceChildren();
+      let total = 0;
+
+      for (const expense of expenses) {
+        total += expense.amount;
+        const item = document.createElement("li");
+        const name = document.createElement("span");
+        const price = document.createElement("span");
+        name.textContent = expense.description;
+        price.textContent = expense.amount.toLocaleString("tr-TR", {
+          style: "currency",
+          currency: "TRY"
+        });
+        item.append(name, price);
+        expenseList.append(item);
+      }
+
+      totalElement.textContent = total.toLocaleString("tr-TR", {
+        style: "currency",
+        currency: "TRY"
+      });
+    }
+
+    // Form gönderilince tarayıcının sayfayı yenilemesini engeller ve harcamayı ekler.
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const description = descriptionInput.value.trim();
+      const amount = Number(amountInput.value);
+      if (description === "" || amount <= 0) return;
+
+      expenses.push({ description: description, amount: amount });
+      form.reset();
+      descriptionInput.focus();
+      renderExpenses();
+    });
+
+    // Sayfa güvenli bir web adresinde açılmışsa çevrimdışı kullanım desteğini kaydeder.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./service-worker.js");
+      });
+    }
+  </script>
+</body>
+</html>
